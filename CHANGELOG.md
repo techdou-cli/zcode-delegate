@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-10-31
+
+- 按官方 skill 规范做路由匹配优化：description 重写为触发导向（口语/中文触发语、咨询只回答不拉 worker、同族 delegate skill 分流、负向排除），替换原 "Use only when...explicitly asks" 保守句式。
+- 正文开头补意图边界（咨询→答；委托→模板；edit/agent 后验证 diff）。
+
 ## 0.2.0 — 2026-10-26
 
 - 泛化入口发现：`--entry` > `ZCODE_CLI_ENTRY` > 各平台桌面版安装候选（Windows LOCALAPPDATA/Program Files/自定义盘符、macOS /Applications、Linux /opt、~/ZCode）> PATH 上的 zcode（.cmd/.bat 经 `cmd /c` 包装）。`~/.local/bin` 两个 shim 同步改为候选自探测，换设备/换安装位无需改脚本。

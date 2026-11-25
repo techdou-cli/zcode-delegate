@@ -1,15 +1,17 @@
 ---
 name: zcode-delegate
-description: Delegate bounded work (coding, code review, analysis, writing, debugging) to the locally installed ZCode CLI as a headless sub-worker — mode mapping with least privilege, session continuity via --resume, provider cache stats from --json usage, timeout with process-tree kill. Use only when the user or parent agent explicitly asks for ZCode/zcode delegation, asks about the ZCode CLI as a worker, or asks to continue/resume a prior zcode delegation. Do not activate for generic coding, review, analysis, or writing tasks that do not name zcode.
+description: Delegate bounded work (coding, code review, analysis, writing, debugging) to the locally installed ZCode CLI as a headless sub-worker with least-privilege mode mapping and managed session continuity. Trigger when the user or parent agent names ZCode as the worker — 'delegate/hand this to ZCode', 'run/review/write this with ZCode', '让 ZCode 跑/审/写', '交给 ZCode', continuing or resuming a prior ZCode delegation, or asking what ZCode delegation supports or about using the ZCode CLI as a worker (answer from this skill without spawning the worker; spawn only on an explicit delegation request). Route codex/gemini/pi requests to their own delegate skills and do not activate for generic coding, review, analysis, or writing tasks that never name ZCode.
 license: MIT
 compatibility: Requires the ZCode CLI (bundled inside ZCode Desktop at resources/glm/zcode.cjs — no standalone distribution as of 2026-10), Node.js, a logged-in Z.AI/BigModel account (shared with the desktop app), and Python 3.10+. Works on Windows; macOS/Linux untested.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # ZCode CLI delegation
 
 Use the local ZCode CLI (`zcode`, headless `-p` mode) as a delegated worker. The parent agent owns routing, authorization, verification, session affinity, and the final user-facing answer.
+
+Intent boundary: if the user is only asking about zcode delegation (capabilities, cost, model), answer from this file without spawning a worker; spawn only on an explicit delegation request. After any `edit`/`agent` run, inspect the workspace diff before claiming success.
 
 Facts that shape this skill (measured 2026-10-26, CLI 0.17.0):
 
