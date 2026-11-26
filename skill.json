@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "name": "zcode-delegate",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "provider_cli": "zcode",
   "repository": "https://github.com/techdou/zcode-delegate",
   "license": "MIT",
   "compatibility": {
     "min_cli": null,
-    "tested_through_cli": "0.17.0",
+    "tested_through_cli": "0.18.0",
     "policy": "capability-first; entry auto-discovery (flag > env > per-platform desktop install candidates > PATH); re-verify with --doctor after ZCode Desktop updates",
     "required_features": [
       "headless -p prompt execution",
@@ -15,13 +15,14 @@
       "--mode build/edit/plan/yolo/guarded",
       "--resume <sess_...>",
       "--attach <path>",
-      "--cwd <path>"
+      "--cwd <path>",
+      "--no-color"
     ],
-    "note": "The CLI ships inside ZCode Desktop (resources/glm/zcode.cjs); no standalone distribution channel as of 2026-10-26."
+    "note": "Windows --doctor verified --version, --help and required options on 0.18.0; no model call. The CLI ships inside ZCode Desktop (resources/glm/zcode.cjs)."
   },
   "updates": {
     "default_channel": "none",
     "automatic_network_checks": false,
-    "note": "manual maintenance only in v0.1; no self-update mechanism"
+    "note": "manual maintenance only; no self-update mechanism"
   }
 }

@@ -2,9 +2,9 @@
 name: zcode-delegate
 description: Delegate bounded work (coding, code review, analysis, writing, debugging) to the locally installed ZCode CLI as a headless sub-worker with least-privilege mode mapping and managed session continuity. Trigger when the user or parent agent names ZCode as the worker — 'delegate/hand this to ZCode', 'run/review/write this with ZCode', '让 ZCode 跑/审/写', '交给 ZCode', continuing or resuming a prior ZCode delegation, or asking what ZCode delegation supports or about using the ZCode CLI as a worker (answer from this skill without spawning the worker; spawn only on an explicit delegation request). Route codex/gemini/pi requests to their own delegate skills and do not activate for generic coding, review, analysis, or writing tasks that never name ZCode.
 license: MIT
-compatibility: Requires the ZCode CLI (bundled inside ZCode Desktop at resources/glm/zcode.cjs — no standalone distribution as of 2026-10), Node.js, a logged-in Z.AI/BigModel account (shared with the desktop app), and Python 3.10+. Works on Windows; macOS/Linux untested.
+compatibility: Requires the ZCode CLI (bundled inside ZCode Desktop at resources/glm/zcode.cjs), Node.js, a logged-in Z.AI/BigModel account (shared with the desktop app), and Python 3.10+. Windows doctor passed on CLI 0.18.0; macOS/Linux untested.
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # ZCode CLI delegation
@@ -41,6 +41,8 @@ python <skill-dir>/scripts/run.py --doctor
 python <skill-dir>/scripts/run.py --version-info
 python <skill-dir>/scripts/run.py --list-sessions
 ```
+
+Windows `--doctor` verified CLI 0.18.0: version and help exited 0, and help advertised `-p`, `--json`, `--mode`, `--resume`, `--cwd`, `--attach`, and `--no-color`. It does not verify login, live model execution, or actual resume behavior.
 
 ## Select the least-privileged work mode
 
@@ -84,9 +86,9 @@ Session policy:
 - `new`: intentionally start a fresh session and replace the mapping.
 - `off`: one-shot; registry untouched (use for unrelated work).
 
-Measured on 0.17.0: `--resume` preserves context across processes (follow-up correctly recalled the prior turn), keeps the same `sessionId`, and reuses provider cache (~200k cached tokens on turn 2). The wrapper fails closed (exit 5) if a resumed run reports a different `sessionId` than the registry mapping.
+Measured on 0.17.0: `--resume` preserves context across processes (follow-up correctly recalled the prior turn), keeps the same `sessionId`, and reuses provider cache (~200k cached tokens on turn 2). The wrapper fails closed (exit 5) if a resumed run omits `sessionId` or reports one that differs from the registry mapping.
 
-Inspect/delete mappings with `--session-info`, `--list-sessions`, `--forget-session`. The registry (`state/registry.json`) stores metadata and token totals only — never task text or answers.
+Inspect/delete mappings with `--session-info`, `--list-sessions`, `--forget-session`. The registry (`state/registry.json`) stores metadata and token totals only — never task text or answers. Cross-process locking and atomic file replacement preserve mappings when different keys are updated in parallel.
 
 ## Keep provider cache-friendly
 
@@ -100,8 +102,9 @@ and inspect `cache.cached_input_tokens` (provider-reported `cacheReadTokens`) an
 
 ## Measured pitfalls
 
-- `--timeout` is **seconds**, an integer; budget minutes as seconds (`25m` → `1500`). On expiry the wrapper kills the whole child tree (`taskkill /T /F` on Windows) — no orphaned node processes.
-- The CLI entry lives inside the desktop install — an uninstall, move, or desktop update can change the path/version silently. The wrapper discovers the entry per run (`--doctor` re-checks); `ZCODE_CLI_ENTRY` / `--entry` override discovery, and `NODE_EXE` overrides the node interpreter for `.cjs` entries.
+- `--timeout` is **seconds**, a positive integer; budget minutes as seconds (`25m` → `1500`). On Windows, the CLI starts inside a kill-on-close Job Object so a timeout or force-kill of the wrapper reaps the child tree. On POSIX the wrapper terminates the CLI process group on timeout.
+- The CLI entry can move after a desktop update (`--doctor` re-checks). `ZCODE_CLI_ENTRY` / `--entry` override discovery; `NODE_EXE` overrides Node for `.cjs` entries. The wrapper rejects `.cmd`/`.bat` rather than routing a prompt through `cmd /c`; point it at `resources/glm/zcode.cjs` or a native executable instead.
+- `--task-file` avoids caller-shell quoting but still uses argv. If the final Windows command line exceeds the 32,767 UTF-16-unit limit, shorten the prompt and reference workspace files. There is no verified stdin fallback.
 - A trivial `ask` costs ~400k input tokens (mostly cached on repeats) — fine for real tasks, wasteful for "reply ok" smoke tests. Don't spam one-shot probes.
 - Non-JSON stdout (CLI regression or crash mid-turn) exits 6 with the raw head printed — treat as failure, do not fabricate.
 - `--mode plan` tasks that *need* to write will report blocked actions rather than hang — that is the read-only boundary; switch to `edit`/`agent` only when the task legitimately requires writes.
@@ -118,4 +121,4 @@ and inspect `cache.cached_input_tokens` (provider-reported `cacheReadTokens`) an
 
 ## Maintenance
 
-No network updater in v0.1 — this skill is maintained by editing files directly. After a ZCode Desktop update, run `--doctor` and one tiny `--mode ask` task to re-verify `-p/--json/--resume` behavior before trusting session continuity.
+There is no network updater; this skill is maintained by editing files directly. After a ZCode Desktop update, run `--doctor` and one tiny `--mode ask` task to re-verify `-p/--json/--resume` behavior before trusting session continuity.
