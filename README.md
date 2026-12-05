@@ -1,5 +1,18 @@
 # zcode-delegate
 
+<!-- techdou-show:begin -->
+
+![ZCode CLI delegation — 把审查和编辑任务交给 ZCode](.github/readme/techdou-show.webp)
+
+用本机 ZCode CLI 承接范围明确的审查或编辑任务，按任务设定权限模式，并在需要时续接已有会话。
+
+**可以这样问**
+
+> 让 ZCode 续接上次任务，把 README 的安装说明补齐，我想看改了哪几处。
+
+<!-- techdou-show:end -->
+
+
 把本地 ZCode CLI（桌面版自带、headless `-p` 模式）封装成可委托的子 worker，供父 agent 调度：[github.com/techdou/zcode-delegate](https://github.com/techdou/zcode-delegate)。能力与 codex-delegate 同族：
 
 - 四档权限模式映射（ask/review → `--mode plan`，edit → `--mode edit`，agent → `--mode yolo`）
